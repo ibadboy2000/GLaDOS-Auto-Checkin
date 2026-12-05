@@ -1,0 +1,21 @@
+name: Two-account check-in preflight
+on:
+  push:
+    branches: [test/realcy-checkin]
+    paths:
+      - .github/workflows/realcy-trial.yml
+      - tests/realcy-preflight.mjs
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check today's ledger for both sessions
+        env:
+          COOKIES: ${{ secrets.COOKIES || vars.COOKIES }}
+        run: node tests/realcy-preflight.mjs
